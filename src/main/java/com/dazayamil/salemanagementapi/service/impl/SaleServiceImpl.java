@@ -115,15 +115,19 @@ public class SaleServiceImpl implements SaleService {
         return this.saleMapper.toResponseDTO(savedSale);
     }
 
+    private Sale findEditableSale(Long id) {
+        Sale sale = saleRepository.findById(id)
+                .orElseThrow(() -> new SaleNotFoundException(id));      // 404
+        if (sale.getStatus() != Status.COMPLETED) {
+            throw new SaleNotEditableException();                       // 409
+        }
+        return sale;
+    }
+
     @Override
     @Transactional
     public SaleResponseDTO updateSaleById(Long id, SaleUpdateRequestDTO request) {
-        Sale sale = this.saleRepository.findById(id)
-                .orElseThrow(() -> new SaleNotFoundException(id));
-
-        if(sale.getStatus() != Status.COMPLETED){
-            throw new SaleNotEditableException();
-        }
+        Sale sale = findEditableSale(id);
         //1. Primero contruir y validar los items nuevos (si falla, nose tocó nada)
         List<SaleItem> newItems = buildSaleItems(sale, request.items());
 
@@ -135,6 +139,14 @@ public class SaleServiceImpl implements SaleService {
 
         Sale savedSale = saleRepository.save(sale);
         return saleMapper.toResponseDTO(savedSale);
+    }
+
+    @Override
+    @Transactional
+    public SaleResponseDTO cancelSale(Long id) {
+        Sale sale = findEditableSale(id);
+        sale.setStatus(Status.CANCELED);
+        return saleMapper.toResponseDTO(saleRepository.save(sale));
     }
 
     private List<PaymentBreakdownDTO> buildPaymentBreakdown(List<Sale> sales) {

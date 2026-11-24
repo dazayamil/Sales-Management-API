@@ -8,6 +8,7 @@ import com.dazayamil.salemanagementapi.service.SaleService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -51,5 +52,11 @@ public class SaleController {
     @PutMapping("/{id}")
     public ResponseEntity<SaleResponseDTO> updateSale(@PathVariable Long id, @Valid @RequestBody SaleUpdateRequestDTO request){
         return ResponseEntity.ok(this.saleService.updateSaleById(id, request));
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<SaleResponseDTO> cancelSale(@PathVariable Long id) {
+        return ResponseEntity.ok(saleService.cancelSale(id));
     }
 }

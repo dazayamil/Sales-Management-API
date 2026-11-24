@@ -457,7 +457,7 @@ Escenario 2: venta no encontrada
 - ENTONCES: el sistema informa que la venta no existe
 
 **Detalles técnicos:**
-- Endpoint: PATCH /api/v1/sales/{id}/status
+- Endpoint: PATCH /api/v1/sales/{id}/canceled
 - Autorización: ADMIN, EMPLOYEE
 - Response exitoso: 200 OK
 - Response fallido: 404 Not Found

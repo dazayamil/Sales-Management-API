@@ -14,4 +14,5 @@ public interface SaleService {
     SaleResponseDTO getSaleById(Long id);
     SaleResponseDTO updateSaleById(Long id, SaleUpdateRequestDTO dto);
     DailyReportResponseDTO getDailyReport(LocalDate date);
+    SaleResponseDTO cancelSale(Long id);
 }
