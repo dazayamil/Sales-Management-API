@@ -10,6 +10,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.time.LocalDate;
@@ -17,6 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/v1/sales")
+@PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
 public class SaleController {
     private final SaleService saleService;
 
@@ -26,35 +28,41 @@ public class SaleController {
 
     @GetMapping()
     public ResponseEntity<List<SaleResponseDTO>> getAllSales(){
-        return ResponseEntity.ok(this.saleService.getAllSales());
+        return ResponseEntity.ok(saleService.getAllSales());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<SaleResponseDTO> getSaleById(@PathVariable Long id){
-        return ResponseEntity.ok(this.saleService.getSaleById(id));
+        return ResponseEntity.ok(saleService.getSaleById(id));
     }
 
     // GET /v1/sales/daily-report?date=2026-05-04
     @GetMapping("/daily-report")
-    public ResponseEntity<DailyReportResponseDTO> getDailyReport(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)LocalDate date){
-        return ResponseEntity.ok(this.saleService.getDailyReport(date));
+    public ResponseEntity<DailyReportResponseDTO> getDailyReport(
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate date){
+        return ResponseEntity.ok(saleService.getDailyReport(date));
     }
 
     // POST /v1/sales -> 201 Create con Location header
     @PostMapping
-    public ResponseEntity<SaleResponseDTO> createSale(@Valid @RequestBody SaleCreateRequestDTO request){
-        SaleResponseDTO created = this.saleService.createSale(request);
-        URI location = URI.create("/v1/sales/" + created.saleId());
+    public ResponseEntity<SaleResponseDTO> createSale(@Valid @RequestBody SaleCreateRequestDTO dto){
+        SaleResponseDTO created = saleService.createSale(dto);
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(created.saleId())
+                .toUri();
 
         return ResponseEntity.created(location).body(created);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<SaleResponseDTO> updateSale(@PathVariable Long id, @Valid @RequestBody SaleUpdateRequestDTO request){
-        return ResponseEntity.ok(this.saleService.updateSaleById(id, request));
+    public ResponseEntity<SaleResponseDTO> updateSale(@PathVariable Long id, @Valid @RequestBody SaleUpdateRequestDTO dto){
+        return ResponseEntity.ok(saleService.updateSaleById(id, dto));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<SaleResponseDTO> cancelSale(@PathVariable Long id) {
         return ResponseEntity.ok(saleService.cancelSale(id));
