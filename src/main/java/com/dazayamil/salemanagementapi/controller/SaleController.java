@@ -3,6 +3,7 @@ package com.dazayamil.salemanagementapi.controller;
 import com.dazayamil.salemanagementapi.dto.request.SaleCreateRequestDTO;
 import com.dazayamil.salemanagementapi.dto.request.SaleUpdateRequestDTO;
 import com.dazayamil.salemanagementapi.dto.response.DailyReportResponseDTO;
+import com.dazayamil.salemanagementapi.dto.response.SaleDetailResponseDTO;
 import com.dazayamil.salemanagementapi.dto.response.SaleResponseDTO;
 import com.dazayamil.salemanagementapi.service.SaleService;
 import jakarta.validation.Valid;
@@ -32,7 +33,7 @@ public class SaleController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SaleResponseDTO> getSaleById(@PathVariable Long id){
+    public ResponseEntity<SaleDetailResponseDTO> getSaleById(@PathVariable Long id){
         return ResponseEntity.ok(saleService.getSaleById(id));
     }
 
@@ -47,8 +48,8 @@ public class SaleController {
 
     // POST /v1/sales -> 201 Create con Location header
     @PostMapping
-    public ResponseEntity<SaleResponseDTO> createSale(@Valid @RequestBody SaleCreateRequestDTO dto){
-        SaleResponseDTO created = saleService.createSale(dto);
+    public ResponseEntity<SaleDetailResponseDTO> createSale(@Valid @RequestBody SaleCreateRequestDTO dto){
+        SaleDetailResponseDTO created = saleService.createSale(dto);
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
@@ -59,12 +60,12 @@ public class SaleController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<SaleResponseDTO> updateSale(@PathVariable Long id, @Valid @RequestBody SaleUpdateRequestDTO dto){
+    public ResponseEntity<SaleDetailResponseDTO> updateSale(@PathVariable Long id, @Valid @RequestBody SaleUpdateRequestDTO dto){
         return ResponseEntity.ok(saleService.updateSaleById(id, dto));
     }
 
     @PatchMapping("/{id}/cancel")
-    public ResponseEntity<SaleResponseDTO> cancelSale(@PathVariable Long id) {
+    public ResponseEntity<SaleDetailResponseDTO> cancelSale(@PathVariable Long id) {
         return ResponseEntity.ok(saleService.cancelSale(id));
     }
 }

@@ -5,6 +5,7 @@ import com.dazayamil.salemanagementapi.dto.request.SaleItemRequestDTO;
 import com.dazayamil.salemanagementapi.dto.request.SaleUpdateRequestDTO;
 import com.dazayamil.salemanagementapi.dto.response.DailyReportResponseDTO;
 import com.dazayamil.salemanagementapi.dto.response.PaymentBreakdownDTO;
+import com.dazayamil.salemanagementapi.dto.response.SaleDetailResponseDTO;
 import com.dazayamil.salemanagementapi.dto.response.SaleResponseDTO;
 import com.dazayamil.salemanagementapi.exception.ProductNotFoundException;
 import com.dazayamil.salemanagementapi.exception.SaleNotEditableException;
@@ -57,10 +58,10 @@ public class SaleServiceImpl implements SaleService {
 
     @Override
     @Transactional(readOnly = true)
-    public SaleResponseDTO getSaleById(Long id) {
+    public SaleDetailResponseDTO getSaleById(Long id) {
         Sale sale = saleRepository.findById(id)
                 .orElseThrow(() -> new SaleNotFoundException(id));
-        return this.saleMapper.toResponseDTO(sale);
+        return this.saleMapper.toDetailDTO(sale);
     }
 
     private List<SaleItem> buildSaleItems(Sale sale, List<SaleItemRequestDTO> itemsDTO){
@@ -95,7 +96,7 @@ public class SaleServiceImpl implements SaleService {
 
     @Override
     @Transactional
-    public SaleResponseDTO createSale(SaleCreateRequestDTO request) {
+    public SaleDetailResponseDTO createSale(SaleCreateRequestDTO request) {
         String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByUsername(currentUsername)
                 .orElseThrow(() -> new UsernameNotFoundException(currentUsername));
@@ -112,7 +113,7 @@ public class SaleServiceImpl implements SaleService {
         sale.setItems(items);
         sale.setTotalAmount(total);
         Sale savedSale = saleRepository.save(sale);
-        return this.saleMapper.toResponseDTO(savedSale);
+        return this.saleMapper.toDetailDTO(savedSale);
     }
 
     private Sale findEditableSale(Long id) {
@@ -126,7 +127,7 @@ public class SaleServiceImpl implements SaleService {
 
     @Override
     @Transactional
-    public SaleResponseDTO updateSaleById(Long id, SaleUpdateRequestDTO request) {
+    public SaleDetailResponseDTO updateSaleById(Long id, SaleUpdateRequestDTO request) {
         Sale sale = findEditableSale(id);
         //1. Primero contruir y validar los items nuevos (si falla, nose tocó nada)
         List<SaleItem> newItems = buildSaleItems(sale, request.items());
@@ -138,15 +139,15 @@ public class SaleServiceImpl implements SaleService {
         sale.setTotalAmount(calculateTotal(newItems));
 
         Sale savedSale = saleRepository.save(sale);
-        return saleMapper.toResponseDTO(savedSale);
+        return saleMapper.toDetailDTO(savedSale);
     }
 
     @Override
     @Transactional
-    public SaleResponseDTO cancelSale(Long id) {
+    public SaleDetailResponseDTO cancelSale(Long id) {
         Sale sale = findEditableSale(id);
         sale.setStatus(Status.CANCELED);
-        return saleMapper.toResponseDTO(saleRepository.save(sale));
+        return saleMapper.toDetailDTO(saleRepository.save(sale));
     }
 
     private List<PaymentBreakdownDTO> buildPaymentBreakdown(List<Sale> sales) {
