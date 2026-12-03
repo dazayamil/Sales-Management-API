@@ -67,8 +67,14 @@ public class UserServiceImpl implements UserService {
         // 1. Buscar al usuario activo, si no existe → 404
         User user = userRepository.findByIdAndActiveTrue(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
-        // 2. Solo si el username cambió, verificar que no lo tenga otro → 409
+        // Regla 1: nadie se edita a sí mismo
         if (isCurrentUser(user)) {
+            throw new SelfModificationException();
+        }
+
+        // Regla 2: si el username cambió, no puede tenerlo otro
+        if (!user.getUsername().equals(dto.username())
+                && userRepository.existsByUsername(dto.username())) {
             throw new UsernameAlreadyExistsException(dto.username());
         }
         // 3. Actualizar solo username y role (el password no se toca)
