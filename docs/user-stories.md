@@ -127,6 +127,9 @@ Escenario 2: usuario no encontrado
 **Reglas de negocio:**
 - Solo el rol ADMIN puede editar usuarios.
 - El username y rol son obligatorios.
+- No se puede editar la propia cuenta
+- El username nuevo no puede estar en uso
+- El DTO no lleva password
 
 **Criterios de aceptación:**
 
@@ -160,6 +163,8 @@ Escenario 3: campos obligatorios vacíos
 - Solo el rol ADMIN puede dar de baja usuarios.
 - El usuario no se elimina físicamente, se marca como inactivo (soft delete).
 - El historial de ventas del usuario se conserva.
+- No se puede dar de baja la propia cuenta
+- La baja corta el acceso inmediato, también para tokens ya emitidos.
 
 **Criterios de aceptación:**
 
@@ -457,7 +462,7 @@ Escenario 2: venta no encontrada
 - ENTONCES: el sistema informa que la venta no existe
 
 **Detalles técnicos:**
-- Endpoint: PATCH /api/v1/sales/{id}/canceled
+- Endpoint: PATCH /api/v1/sales/{id}/cancel
 - Autorización: ADMIN, EMPLOYEE
 - Response exitoso: 200 OK
 - Response fallido: 404 Not Found
